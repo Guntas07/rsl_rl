@@ -33,6 +33,10 @@ def test_lazy_replay_ring_and_episode_validity() -> None:
         replay.add_transition(_make_transition(float(step), done=step == 3))
     torch.manual_seed(0)
     sample = replay.sample(100, length=3)
+    assert sample.batch_size == (100,)
+    subset = sample[:2]
+    assert subset.rewards.shape == (2, 3)
+    torch.testing.assert_close(subset.observations["policy"], sample.observations["policy"][:2])
     for row in range(100):
         values = sample.rewards[row]
         anchor = int(values[0])

@@ -8,8 +8,7 @@ from __future__ import annotations
 
 import torch
 import warnings
-from dataclasses import dataclass
-from tensordict import TensorDict
+from tensordict import TensorClass, TensorDict
 
 
 class ReplayBuffer:
@@ -49,8 +48,7 @@ class ReplayBuffer:
             """Reset all transition fields to None."""
             self.__init__()
 
-    @dataclass
-    class Batch:
+    class Batch(TensorClass):
         """A batch of data returned by :meth:`ReplayBuffer.sample`.
 
         Each batch entry contains one or more consecutive transitions from the same environment. Observations and
@@ -220,6 +218,7 @@ class ReplayBuffer:
 
         # Construct the batch using the first and last valid transitions of each window
         return ReplayBuffer.Batch(
+            batch_size=[batch_size],
             observations=self.observations[first, env_ids],  # type: ignore
             actions=self.actions[first, env_ids],  # type: ignore
             rewards=self.rewards[indices, env_ids[:, None]],  # type: ignore
